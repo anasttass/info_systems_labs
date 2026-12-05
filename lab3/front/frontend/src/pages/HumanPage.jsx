@@ -182,6 +182,11 @@ function HumanPage() {
         try {
             const result = await uploadImport(file);
 
+            if (result?.status === "PENDING") {
+                setImportMessage(`Импорт #${result.id} ожидает завершения. Статус можно проверить в истории импорта.`);
+                return;
+            }
+
             const count =
                 result?.numberOfEntities ??
                 result?.importedCount ??

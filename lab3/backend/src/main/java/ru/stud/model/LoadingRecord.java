@@ -25,6 +25,9 @@ public class LoadingRecord {
     @Enumerated(EnumType.STRING)
     private RecordStatus status;
 
+    @Column(name = "file_key")
+    private String fileKey;
+
     @Column(name = "number_of_entities")
     private Integer numberOfEntities;
 }

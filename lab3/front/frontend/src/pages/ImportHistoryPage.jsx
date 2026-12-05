@@ -2,9 +2,20 @@
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { getImportHistory } from "../web-requests/Requester";
+import { downloadImportFile, getImportHistory } from "../web-requests/Requester";
 
 function ImportHistoryPage() {
+    const [downloadError, setDownloadError] = useState("");
+
+    async function downloadFile(id) {
+        setDownloadError("");
+        try {
+            await downloadImportFile(id);
+        } catch (error) {
+            setDownloadError(error.message);
+        }
+    }
+
     const navigate = useNavigate();
 
     const [history, setHistory] = useState([]);
@@ -136,6 +147,7 @@ function ImportHistoryPage() {
 
                 ) : (
                     <div className="table-section">
+                        {downloadError && <p role="alert">{downloadError}</p>}
 
                         <table>
                             <thead>
@@ -144,6 +156,7 @@ function ImportHistoryPage() {
                                 <th>Статус</th>
                                 <th>Пользователь</th>
                                 <th>Добавлено объектов</th>
+                                <th>Исходный файл</th>
                             </tr>
                             </thead>
 
@@ -183,6 +196,13 @@ function ImportHistoryPage() {
                                                 : "—"}
                                         </td>
 
+                                        <td>
+                                            {record.fileAvailable ? (
+                                                <button type="button" onClick={() => downloadFile(record.id)}>
+                                                    Скачать JSON
+                                                </button>
+                                            ) : "—"}
+                                        </td>
                                     </tr>
                                 );
                             })}

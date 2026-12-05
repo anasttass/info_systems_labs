@@ -26,6 +26,15 @@ public class ImportController {
         return service.history(jwt);
     }
 
+    @GetMapping("/{id}/file")
+    public ResponseEntity<byte[]> download(@PathVariable long id, @AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename("import-" + id + ".json").build().toString())
+                .body(service.download(id, jwt));
+    }
+
     @ExceptionHandler(ImportService.ImportFailedException.class)
     public ResponseEntity<Map<String, String>> invalid(ImportService.ImportFailedException ex) {
         return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));

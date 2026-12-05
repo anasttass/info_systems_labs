@@ -3,7 +3,14 @@ set -e
 cd "$(dirname "$0")"
 
 set -a
-source ./.env
+if [[ -f ./.env ]]; then
+    source ./.env
+elif [[ -f ../.env ]]; then
+    source ../.env
+fi
+if [[ -f ../.rustfs/credentials.env ]]; then
+    source ../.rustfs/credentials.env
+fi
 set +a
 
 : "${DB_URL:?Заполни DB_URL в .env}"

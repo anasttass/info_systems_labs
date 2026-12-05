@@ -587,3 +587,15 @@ export async function getImportHistory() {
     return response.json();
 }
 
+
+export async function downloadImportFile(id) {
+    const response = await authFetch(`${API_URL}/imports/${id}/file`);
+    await checkResponse(response, "Не удалось скачать файл импорта");
+
+    const url = URL.createObjectURL(await response.blob());
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `import-${id}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

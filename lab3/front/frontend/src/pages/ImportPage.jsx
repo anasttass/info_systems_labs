@@ -18,7 +18,9 @@ export default function ImportPage() {
         setBusy(true);
         try {
             const result = await uploadImport(file);
-            setMessage(`Импорт #${result.id}: добавлено ${result.numberOfEntities} объектов`);
+            setMessage(result.status === "PENDING"
+                ? `Импорт #${result.id} ожидает завершения. Статус можно проверить в истории импорта.`
+                : `Импорт #${result.id}: добавлено ${result.numberOfEntities} объектов`);
         } catch (error) { setMessage(error.message); }
         finally { await refresh(); setBusy(false); }
     };
