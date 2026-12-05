@@ -93,7 +93,7 @@ public class HumanBeing {
     }
 
 
-    // Preserve primitive boolean accessors for the nullable Boolean field.
+
     public boolean isRealHero() {
         return realHero;
     }
