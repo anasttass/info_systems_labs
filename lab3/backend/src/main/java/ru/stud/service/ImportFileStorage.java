@@ -18,10 +18,10 @@ public class ImportFileStorage {
     private final String bucket;
 
     public ImportFileStorage(
-            @Value("${imports.s3.endpoint:http://127.0.0.1:9000}") URI endpoint,
-            @Value("${imports.s3.bucket:lab3-imports}") String bucket,
-            @Value("${RUSTFS_ACCESS_KEY:}") String accessKey,
-            @Value("${RUSTFS_SECRET_KEY:}") String secretKey) {
+            @Value("${imports.s3.endpoint}") URI endpoint,
+            @Value("${imports.s3.bucket}") String bucket,
+            @Value("${imports.s3.access-key}") String accessKey,
+            @Value("${imports.s3.secret-key}") String secretKey) {
         this.bucket = bucket;
         client = S3Client.builder()
                 .endpointOverride(endpoint)
