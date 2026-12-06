@@ -29,6 +29,7 @@ public class ImportCommitCoordinator {
     private final JdbcTemplate jdbc;
     private final HumanBeingWebSocketHandler websocket;
     private final Path journal;
+    private final SqliteImportJournal sqliteJournal;
     private final boolean failAfterUpload;
 
     public ImportCommitCoordinator(ImportTransactionService transaction, ImportFileStorage storage,
@@ -40,6 +41,9 @@ public class ImportCommitCoordinator {
         this.jdbc = jdbc;
         this.websocket = websocket;
         this.journal = Path.of(journal).toAbsolutePath().normalize();
+        this.sqliteJournal = System.getProperty("os.name").startsWith("Windows")
+                ? new SqliteImportJournal(this.journal.resolve("decisions.sqlite"))
+                : null;
         this.failAfterUpload = failAfterUpload;
     }
 
@@ -72,14 +76,26 @@ public class ImportCommitCoordinator {
                 throw new IllegalStateException("Демонстрационный сбой после подготовки файла");
             }
             transaction.prepare(items, owner, record, finalKey(id), id);
-            Files.move(pending, commit, StandardCopyOption.ATOMIC_MOVE);
-            syncDirectory();
+            if (sqliteJournal == null) {
+                Files.move(pending, commit, StandardCopyOption.ATOMIC_MOVE);
+                syncDirectory(journal);
+            } else {
+                sqliteJournal.rename(pending.getFileName().toString(), commit.getFileName().toString());
+            }
         } catch (Exception ex) {
-            if (Files.exists(commit)) {
+            List<String> entries;
+            try {
+                entries = journalEntries();
+            } catch (IOException journalError) {
+                ex.addSuppressed(journalError);
+                log.error("Не удалось определить сохранённое решение по импорту {}", id, ex);
+                return false;
+            }
+            if (entries.contains(commit.getFileName().toString())) {
                 log.error("Решение по импорту {} будет завершено при восстановлении", id, ex);
                 return false;
             }
-            if (Files.exists(pending)) {
+            if (entries.contains(pending.getFileName().toString())) {
                 try {
                     finish(pending, id, false);
                 } catch (RuntimeException | IOException rollbackError) {
@@ -115,26 +131,34 @@ public class ImportCommitCoordinator {
     }
 
     private void recoverEntries() throws IOException {
+        for (String name : journalEntries()) {
+            if (!name.matches("lab3_[0-9]+_[a-f0-9]{32}\\.(pending|commit)")) {
+                continue;
+            }
+            try {
+                if (sqliteJournal == null) {
+                    syncDirectory(journal);
+                }
+                finish(journal.resolve(name), name.substring(0, name.lastIndexOf('.')), name.endsWith(".commit"));
+            } catch (RuntimeException | IOException ex) {
+                log.warn("Не удалось завершить восстановление {}", name, ex);
+            }
+        }
+    }
+
+    private List<String> journalEntries() throws IOException {
+        if (sqliteJournal != null) {
+            return sqliteJournal.entries();
+        }
         try (var entries = Files.list(journal)) {
-            entries.forEach(entry -> {
-                String name = entry.getFileName().toString();
-                if (!name.matches("lab3_[0-9]+_[a-f0-9]{32}\\.(pending|commit)")) {
-                    return;
-                }
-                try {
-                    syncDirectory();
-                    finish(entry, name.substring(0, name.lastIndexOf('.')), name.endsWith(".commit"));
-                } catch (RuntimeException | IOException ex) {
-                    log.warn("Не удалось завершить восстановление {}", name, ex);
-                }
-            });
+            return entries.map(entry -> entry.getFileName().toString()).toList();
         }
     }
 
     private FileChannel openJournalLock() throws IOException {
         Files.createDirectories(journal);
-        try (var parent = FileChannel.open(journal.getParent(), READ)) {
-            parent.force(true);
+        if (sqliteJournal == null) {
+            syncDirectory(journal.getParent());
         }
         return FileChannel.open(journal.resolve(".lock"), CREATE, WRITE);
     }
@@ -158,8 +182,12 @@ public class ImportCommitCoordinator {
                 storage.delete(stagedKey(id));
             }
         }
-        Files.delete(entry);
-        syncDirectory();
+        if (sqliteJournal == null) {
+            Files.delete(entry);
+            syncDirectory(journal);
+        } else {
+            sqliteJournal.remove(entry.getFileName().toString());
+        }
     }
 
     private void resolvePostgres(String id, boolean commit) {
@@ -183,20 +211,19 @@ public class ImportCommitCoordinator {
         }
     }
 
-    private void persistIntent(Path entry) {
-        try {
-            Files.createDirectories(journal);
-            try (var file = FileChannel.open(entry, CREATE_NEW, WRITE)) {
-                file.force(true);
-            }
-            syncDirectory();
-        } catch (IOException ex) {
-            throw new UncheckedIOException(ex);
+    private void persistIntent(Path entry) throws IOException {
+        if (sqliteJournal != null) {
+            sqliteJournal.add(entry.getFileName().toString());
+            return;
         }
+        try (var file = FileChannel.open(entry, CREATE_NEW, WRITE)) {
+            file.force(true);
+        }
+        syncDirectory(journal);
     }
 
-    private void syncDirectory() throws IOException {
-        try (var directory = FileChannel.open(journal, READ)) {
+    private void syncDirectory(Path path) throws IOException {
+        try (var directory = FileChannel.open(path, READ)) {
             directory.force(true);
         }
     }

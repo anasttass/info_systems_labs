@@ -1,0 +1,11 @@
+# Bash-compatible template, loaded explicitly as described in CONFIGURATION.md.
+SPRING_PROFILES_ACTIVE=local
+DB_URL='jdbc:postgresql://127.0.0.1:5432/web3'
+DB_USERNAME='web_user'
+DB_PASSWORD='admin'
+JWT_SECRET='9PdfcJEAvC2WKcuLu05hAFiwdMx4AdbYyL+aEmOmlJc='
+# Optional; empty disables administrator registration.
+ADMIN_REGISTRATION_CODE='123'
+# SERVER_PORT=8080
+RUSTFS_ACCESS_KEY:'7ca529d36d2f8b120e7d7d7b'
+RUSTFS_SECRET_KEY:'bcd965d673f8a5714a1d2591fe1014e549e719e431663f62'

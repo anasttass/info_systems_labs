@@ -1,0 +1,34 @@
+[
+  {
+    "name": "Nina",
+    "coordinates": {
+      "x": -18.25,
+      "y": 45.0
+    },
+    "realHero": true,
+    "hasToothpick": true,
+    "impactSpeed": 84.5,
+    "soundtrackName": "Morning Drive",
+    "minutesOfWaiting": 4,
+    "weaponType": "HAMMER",
+    "mood": "SORROW",
+    "car": {
+      "cool": false
+    }
+  },
+  {
+    "name": "Victor",
+    "coordinates": {
+      "x": 52.75,
+      "y": 312.5
+    },
+    "realHero": false,
+    "hasToothpick": false,
+    "impactSpeed": 219.0,
+    "soundtrackName": "City Lights",
+    "minutesOfWaiting": 12,
+    "weaponType": "BAT",
+    "mood": "RAGE",
+    "car": null
+  }
+]

@@ -1,0 +1,66 @@
+[
+  {
+    "name": "Diana",
+    "coordinates": {
+      "x": 7.0,
+      "y": 64.5
+    },
+    "realHero": true,
+    "hasToothpick": false,
+    "impactSpeed": 172.25,
+    "soundtrackName": "Silver Lines",
+    "minutesOfWaiting": 6,
+    "weaponType": "MACHINE_GUN",
+    "mood": "FRENZY",
+    "car": {
+      "cool": true
+    }
+  },
+  {
+    "name": "Roman",
+    "coordinates": {
+      "x": -42.0,
+      "y": 280.0
+    },
+    "realHero": false,
+    "hasToothpick": true,
+    "impactSpeed": 93.0,
+    "soundtrackName": "Quiet Street",
+    "minutesOfWaiting": 15,
+    "weaponType": "AXE",
+    "mood": "SADNESS",
+    "car": null
+  },
+  {
+    "name": "Maya",
+    "coordinates": {
+      "x": 123.5,
+      "y": 620.0
+    },
+    "realHero": true,
+    "hasToothpick": true,
+    "impactSpeed": 310.5,
+    "soundtrackName": "Blue Signal",
+    "minutesOfWaiting": 2,
+    "weaponType": "SHOTGUN",
+    "mood": "RAGE",
+    "car": {
+      "cool": false
+    }
+  },
+  {
+    "name": "Anton",
+    "coordinates": {
+      "x": -3.25,
+      "y": 17.0
+    },
+    "realHero": false,
+    "hasToothpick": false,
+    "impactSpeed": 56.0,
+    "soundtrackName": "Evening Train",
+    "minutesOfWaiting": 21,
+    "weaponType": "HAMMER",
+    "mood": "SORROW",
+    "car": null
+  }
+]
